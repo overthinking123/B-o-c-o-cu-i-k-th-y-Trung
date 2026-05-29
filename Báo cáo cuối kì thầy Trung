@@ -1,0 +1,248 @@
+import os
+
+danh_sach = []
+
+
+# ================= THÊM CÔNG VIỆC =================
+def them_cong_viec():
+    mo_ta = input("Nhập mô tả công việc: ")
+
+    print("Trạng thái:")
+    print("1. Chưa hoàn thành")
+    print("2. Đang làm")
+    print("3. Đã hoàn thành")
+
+    lua_chon = input("Chọn trạng thái: ")
+
+    trang_thai_map = {
+        "1": "Chưa hoàn thành",
+        "2": "Đang làm",
+        "3": "Đã hoàn thành"
+    }
+
+    trang_thai = trang_thai_map.get(lua_chon, "Chưa hoàn thành")
+
+    muc_uu_tien = int(input(
+        "Nhập mức ưu tiên "
+        "(1-Cao | 2-Trung bình | 3-Thấp): "
+    ))
+
+    cong_viec = {
+        "mo_ta": mo_ta,
+        "trang_thai": trang_thai,
+        "uu_tien": muc_uu_tien
+    }
+
+    danh_sach.append(cong_viec)
+
+    print(">>> Thêm công việc thành công")
+
+
+# ================= HIỂN THỊ =================
+def hien_thi():
+    if not danh_sach:
+        print("Danh sách rỗng")
+        return
+
+    print("\n===== DANH SÁCH CÔNG VIỆC =====")
+
+    for i, cv in enumerate(danh_sach, start=1):
+
+        print(
+            f"{i}. "
+            f"{cv['mo_ta']} | "
+            f"Trạng thái: {cv['trang_thai']} | "
+            f"Ưu tiên: {cv['uu_tien']}"
+        )
+
+
+# ================= SẮP XẾP =================
+def sap_xep_uu_tien():
+    danh_sach.sort(
+        key=lambda x: x["uu_tien"]
+    )
+
+    print(">>> Đã sắp xếp theo ưu tiên")
+
+
+def sap_xep_trang_thai():
+    danh_sach.sort(
+        key=lambda x: x["trang_thai"]
+    )
+
+    print(">>> Đã sắp xếp theo trạng thái")
+
+
+# ================= TÌM KIẾM =================
+def tim_kiem():
+    tu_khoa = input(
+        "Nhập mô tả cần tìm: "
+    ).lower()
+
+    tim_thay = False
+
+    for cv in danh_sach:
+
+        if tu_khoa in cv["mo_ta"].lower():
+
+            print(
+                cv["mo_ta"],
+                "|",
+                cv["trang_thai"],
+                "|",
+                cv["uu_tien"]
+            )
+
+            tim_thay = True
+
+    if not tim_thay:
+        print("Không tìm thấy công việc")
+
+
+# ================= XÓA =================
+def xoa_cong_viec():
+
+    hien_thi()
+
+    try:
+        vi_tri = int(
+            input("Nhập số thứ tự cần xóa: ")
+        )
+
+        if 1 <= vi_tri <= len(danh_sach):
+
+            xac_nhan = input(
+                "Xác nhận xóa? (y/n): "
+            )
+
+            if xac_nhan.lower() == "y":
+
+                danh_sach.pop(vi_tri - 1)
+
+                print(">>> Xóa thành công")
+
+        else:
+            print("Vị trí không hợp lệ")
+
+    except:
+        print("Lỗi dữ liệu nhập")
+
+
+# ================= GHI FILE =================
+def ghi_file():
+
+    with open(
+        "congviec.txt",
+        "w",
+        encoding="utf-8"
+    ) as file:
+
+        for cv in danh_sach:
+
+            dong = (
+                cv["mo_ta"]
+                + "|"
+                + cv["trang_thai"]
+                + "|"
+                + str(cv["uu_tien"])
+                + "\n"
+            )
+
+            file.write(dong)
+
+    print(">>> Đã lưu file")
+
+
+# ================= ĐỌC FILE =================
+def doc_file():
+
+    global danh_sach
+
+    if not os.path.exists(
+        "congviec.txt"
+    ):
+
+        print("Chưa có file dữ liệu")
+
+        return
+
+    danh_sach.clear()
+
+    with open(
+        "congviec.txt",
+        "r",
+        encoding="utf-8"
+    ) as file:
+
+        for dong in file:
+
+            du_lieu = (
+                dong.strip().split("|")
+            )
+
+            if len(du_lieu) == 3:
+
+                danh_sach.append({
+
+                    "mo_ta": du_lieu[0],
+
+                    "trang_thai": du_lieu[1],
+
+                    "uu_tien": int(
+                        du_lieu[2]
+                    )
+                })
+
+    print(">>> Đọc file thành công")
+
+
+# ================= MENU =================
+while True:
+
+    print("\n===== TO DO LIST =====")
+
+    print("1. Thêm công việc")
+    print("2. Xem danh sách")
+    print("3. Sắp xếp ưu tiên")
+    print("4. Sắp xếp trạng thái")
+    print("5. Tìm kiếm")
+    print("6. Xóa công việc")
+    print("7. Ghi file")
+    print("8. Đọc file")
+    print("0. Thoát")
+
+    chon = input("Chọn: ")
+
+    if chon == "1":
+        them_cong_viec()
+
+    elif chon == "2":
+        hien_thi()
+
+    elif chon == "3":
+        sap_xep_uu_tien()
+
+    elif chon == "4":
+        sap_xep_trang_thai()
+
+    elif chon == "5":
+        tim_kiem()
+
+    elif chon == "6":
+        xoa_cong_viec()
+
+    elif chon == "7":
+        ghi_file()
+
+    elif chon == "8":
+        doc_file()
+
+    elif chon == "0":
+
+        print("Kết thúc chương trình")
+
+        break
+
+    else:
+
+        print("Lựa chọn không hợp lệ")
